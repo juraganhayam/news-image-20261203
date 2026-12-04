@@ -498,8 +498,41 @@ def scene_ocean(x, y, w, h):
     dots(x + 4, y + h - 17, w - 8, 12, (140, 196, 214), gap=7, r=1)
 
 
+def scene_climate(x, y, w, h):
+    scene_base(x, y, w, h, (196, 120, 84), (150, 62, 48))
+    # sun disc with a halo, high left
+    circle(x + 52, y + 34, 22, (240, 178, 92))
+    circle(x + 52, y + 34, 15, (246, 206, 120))
+    # heat shimmer lines rising across the sky
+    for i in range(6):
+        sx = x + 96 + i * 34
+        for s in range(4):
+            line(sx, y + 18 + s * 12, sx + 8, y + 24 + s * 12,
+                 (232, 150, 100), 2)
+            line(sx + 8, y + 24 + s * 12, sx, y + 30 + s * 12,
+                 (232, 150, 100), 2)
+    # the planet along the bottom, banded red at the equator
+    circle(x + w // 2, y + h + 26, 62, (70, 110, 140))
+    circle(x + w // 2, y + h + 26, 62, (70, 110, 140))
+    for i in range(9):
+        xx = x + w // 2 - 54 + i * 13
+        circle(xx, y + h - 8, 4, (96, 150, 110))
+    rect(x + w // 2 - 60, y + h - 30, 120, 7, (206, 70, 52))
+    rect(x + w // 2 - 60, y + h - 38, 120, 4, (226, 120, 70))
+    # thermometer in the foreground, its column past the 2C mark
+    tx = x + w - 52
+    rect(tx, y + 14, 12, h - 34, (240, 236, 224))
+    rect_outline(tx, y + 14, 12, h - 34, INK, 2)
+    rect(tx + 3, y + h - 52, 6, 32, RED)
+    circle(tx + 6, y + h - 14, 10, RED)
+    circle(tx + 6, y + h - 14, 6, (232, 110, 60))
+    line(tx - 8, y + 30, tx, y + 30, WHITE, 2)
+    dots(x + 6, y + h - 16, 70, 10, (120, 52, 44), gap=6, r=1)
+
+
 SCENES = {
     "kyiv": scene_kyiv, "hormuz": scene_hormuz, "chip": scene_chip,
+    "climate": scene_climate,
     "tower": scene_tower, "naval": scene_naval, "river": scene_river,
     "flags": scene_flags, "embassy": scene_embassy, "port": scene_port,
     "guest": scene_guesthouse, "parl": scene_parliament,
@@ -610,6 +643,48 @@ def small_scene(x, y, w, h, kind):
                 circle(xx, y + 8 + r * 10, 3,
                        GOLD if (i + r) % 4 else NAVY_LT)
         rect(x + 12, y + h - 8, w - 24, 5, (52, 48, 70))
+    elif kind == "train":
+        scene_base(x, y, w, h, (148, 156, 170), (92, 98, 116))
+        rect(x, y + h - 10, w, 3, INK)  # the rail line
+        for sx in range(x + 6, x + w - 4, 14):
+            rect(sx, y + h - 7, 7, 2, (70, 60, 50))
+        rect(x + 18, y + h - 30, w - 60, 17, (34, 52, 40))  # armoured green
+        rect(x + 18, y + h - 34, w - 60, 5, (34, 52, 40))
+        rect(x + w - 40, y + h - 26, 16, 13, (34, 52, 40))
+        for i in range(6):
+            rect(x + 26 + i * 17, y + h - 26, 10, 6, (226, 200, 130))
+        circle(x + 34, y + h - 11, 5, BLACK)
+        circle(x + 62, y + h - 11, 5, BLACK)
+        circle(x + w - 62, y + h - 11, 5, BLACK)
+        rect(x + w - 30, y + 6, 14, 10, RED)  # station flag
+        line(x + w - 30, y + 6, x + w - 30, y + h - 10, INK, 1)
+    elif kind == "boat":
+        scene_base(x, y, w, h, (110, 140, 168), (58, 88, 118))
+        rect(x, y + h - 16, w, 16, (34, 76, 108))
+        dots(x + 4, y + h - 14, w - 8, 10, (130, 180, 205), gap=6, r=1)
+        # capsized hull, keel up, in three tones
+        line(x + 30, y + h - 18, x + w // 2, y + h - 34, (30, 30, 36), 4)
+        line(x + w // 2, y + h - 34, x + w - 30, y + h - 18, (30, 30, 36), 4)
+        line(x + 38, y + h - 21, x + w // 2, y + h - 31, (70, 74, 88), 3)
+        line(x + w // 2, y + h - 31, x + w - 38, y + h - 21, (70, 74, 88), 3)
+        for i in range(5):  # heads in the water
+            circle(x + 22 + i * 32, y + h - 13, 3, (226, 190, 150))
+        circle(x + w - 24, y + 10, 7, (230, 196, 120))
+    elif kind == "chip":
+        scene_base(x, y, w, h, (52, 60, 96), (26, 30, 52))
+        cx, cy, s = x + w // 2 - 15, y + 5, 30
+        rect(cx, cy, s, s, (16, 18, 26))
+        rect_outline(cx, cy, s, s, GOLD, 2)
+        rect(cx + 8, cy + 8, s - 16, s - 16, (30, 34, 48))
+        for i in range(3):
+            p = cx + 6 + i * 9
+            line(p, cy - 4, p, cy, GOLD, 2)
+            line(p, cy + s, p, cy + s + 4, GOLD, 2)
+            q = cy + 6 + i * 9
+            line(cx - 4, q, cx, q, GOLD, 2)
+            line(cx + s, q, cx + s + 4, q, GOLD, 2)
+        line(x + 10, y + h - 6, cx - 6, cy + s, (96, 116, 168), 1)
+        line(x + w - 10, y + h - 6, cx + s + 6, cy + s, (96, 116, 168), 1)
     elif kind == "ocean":
         scene_base(x, y, w, h, (120, 170, 190), (56, 110, 140))
         circle(x + w // 2, y + 13, 10, (238, 190, 100))
@@ -631,8 +706,9 @@ LEADS = [
         "scene": "kyiv", "place": "KYIV, UKRAINE", "chip": "REPORTED",
         "head": "MISSILE HITS KYIV SHOPPING CENTRE",
         "body": ("A Russian ballistic missile struck a shopping centre in "
-                 "Obolon, killing 4 people and wounding 26. Berlin summoned "
-                 "Russia's envoy after its embassy was damaged."),
+                 "Obolon, killing 4 and wounding 26, as a wider wave "
+                 "killed at least 24 civilians across Ukraine since "
+                 "Tuesday, wounding about 150."),
         "src": "AP / REUTERS",
     },
     {
@@ -645,12 +721,13 @@ LEADS = [
         "src": "REUTERS",
     },
     {
-        "scene": "chip", "place": "WASHINGTON, US", "chip": "REPORTED",
-        "head": "NVIDIA CHIEF GRILLED ON CHINA CHIPS",
-        "body": ("Jensen Huang testified in public for the 1st time as "
-                 "senators pressed him on chip smuggling; CNBC documents "
-                 "say Nvidia chips trained a satellite AI sold to Iran."),
-        "src": "CNBC / REUTERS",
+        "scene": "climate", "place": "THE WHOLE PLANET", "chip": "REPORTED",
+        "head": "NOVEMBER: FIRST MONTH ABOVE 2C",
+        "body": ("November ran +2.05C above pre-industrial levels "
+                 "(Copernicus ERA5, preliminary), beating the record by "
+                 "0.27C: 15 days at or above 2C, a +2.3C peak on 28 Nov. "
+                 "WMO: strongest El Nino since the 1950s."),
+        "src": "COPERNICUS / AP / WMO",
     },
 ]
 
@@ -676,15 +753,15 @@ PANELS = [
     {"scene": "guest", "place": "NYALA, SUDAN", "chip": "REPORTED",
      "head": "DRONE HITS UN GUESTHOUSE AT 02:00; STAFF INSIDE UNHARMED",
      "src": "UN NEWS / CARE"},
-    {"scene": "parl", "place": "ETHIOPIA", "chip": "REPORTED",
-     "head": "PARLIAMENT VOTES PRESIDENTIAL SYSTEM; ABIY TO LEAD IN 2027",
-     "src": "REUTERS"},
-    {"scene": "seats", "place": "NEW DELHI", "chip": "REPORTED",
-     "head": "UPPER HOUSE PASSES BILL: LOK SABHA TO GROW 550 TO 850",
-     "src": "AP / REUTERS"},
-    {"scene": "ocean", "place": "PACIFIC / WMO", "chip": "REPORTED",
-     "head": "WMO: STRONGEST EL NINO SINCE RECORDS BEGAN IN THE 1950S",
-     "src": "WMO / BBC"},
+    {"scene": "train", "place": "BEIJING + TIANJIN", "chip": "REPORTED",
+     "head": "KIM JONG UN ENDS CHINA STATE VISIT: TEA WITH XI, TRAIN HOME",
+     "src": "REUTERS / KCNA / YONHAP"},
+    {"scene": "boat", "place": "NOUADHIBOU, MAURITANIA", "chip": "REPORTED",
+     "head": "BOAT CAPSIZED 1 DEC: 224 OF 395 ABOARD DIED, 171 SURVIVED",
+     "src": "BBC / SENEGAL OFFICIALS"},
+    {"scene": "chip", "place": "WASHINGTON, US", "chip": "REPORTED",
+     "head": "NVIDIA CHIEF GRILLED ON CHINA CHIPS IN FIRST PUBLIC HEARING",
+     "src": "CNBC / REUTERS"},
 ]
 
 BRIEFS = [
@@ -703,8 +780,8 @@ BRIEFS = [
     "BIG TECH JOINS NSA CALL TO UPGRADE ENCRYPTION NOW",
     "BITCOIN SLUMPS TO A TWO-YEAR LOW AS TECH SHARES SLIDE",
     "US REVIEW: NO DISCIPLINE OVER KUWAIT DRONE DEATHS",
-    "BAD BUNNY TOPS SPOTIFY WRAPPED FOR A RECORD 5TH TIME",
-    "SALESFORCE SHARES FALL 11% ON WEAK AI-ERA FORECAST",
+    "ETHIOPIA VOTES PRESIDENTIAL SYSTEM; ABIY TO LEAD 2027",
+    "INDIA UPPER HOUSE: LOK SABHA TO GROW 550 TO 850 SEATS",
     "CANADA CONCEDES IT WILL MISS ITS 2030 CLIMATE TARGET",
     "AT LEAST 37 DEAD IN WEST PAPUA UNREST, REPORTS SAY",
     "US RULES SYRIA ELIGIBLE FOR MILITARY ASSISTANCE",
@@ -714,16 +791,16 @@ NUMBERS = [
     ("3,915", "MISSING DECLARED DEAD IN NEPAL"),
     ("4 + 26", "KILLED + WOUNDED IN KYIV"),
     ("134-0", "FRANCE VOTE ON HAITI PANEL"),
-    ("550>850", "LOK SABHA SEATS PROPOSED"),
+    ("+2.05C", "NOVEMBER VS PRE-INDUSTRIAL"),
     ("$35M", "EPSTEIN ESTATE SETTLEMENT"),
     ("02:00", "NYALA GUESTHOUSE STRUCK"),
 ]
 
 REGIONS = [
     ("EUROPE 7", 7, NAVY_LT), ("MIDEAST 6", 6, RED),
-    ("ASIA 3", 3, TEAL), ("AFRICA 2", 2, GOLD),
-    ("N.AMERICA 12", 12, NAVY), ("S.AMERICA 1", 1, (120, 90, 140)),
-    ("OCEANIA 2", 2, (70, 130, 90)),
+    ("ASIA 4", 4, TEAL), ("AFRICA 3", 3, GOLD),
+    ("N.AMERICA 11", 11, NAVY), ("S.AMERICA 1", 1, (120, 90, 140)),
+    ("OCEANIA 1", 1, (70, 130, 90)),
 ]
 
 CLOCK = [
@@ -742,10 +819,10 @@ DATE_CHECK = [
 
 # pin positions on the dotted map, as (fx, fy) fractions
 PINS = [
-    (0.52, 0.30), (0.60, 0.48), (0.16, 0.34), (0.585, 0.52),
-    (0.575, 0.50), (0.665, 0.42), (0.565, 0.44), (0.50, 0.24),
-    (0.155, 0.52), (0.575, 0.58), (0.585, 0.62), (0.70, 0.44),
-    (0.90, 0.72),
+    (0.52, 0.30), (0.60, 0.48), (0.46, 0.30), (0.60, 0.54),
+    (0.575, 0.50), (0.665, 0.42), (0.565, 0.44), (0.52, 0.20),
+    (0.155, 0.52), (0.575, 0.58), (0.72, 0.36), (0.53, 0.49),
+    (0.16, 0.34),
 ]
 
 # rough world landmass dots: (fx, fy) centres with radii
