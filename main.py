@@ -247,11 +247,11 @@ def scene_kyiv(x, y, w, h):
     building(x + 30, y + h - 88, 36, 88, (52, 48, 62), lit=(86, 84, 102))
     building(x + w - 110, y + h - 82, 40, 82, (52, 48, 62),
              lit=(86, 84, 102))
-    building(x + 8, y + h - 74, 44, 74, (30, 30, 44))
-    building(x + 58, y + h - 58, 34, 58, (38, 36, 52))
-    building(x + w - 62, y + h - 66, 50, 66, (30, 30, 44))
+    building(x + 8, y + h - 74, 44, 74, (16, 16, 26))
+    building(x + 58, y + h - 58, 34, 58, (24, 22, 36))
+    building(x + w - 62, y + h - 66, 50, 66, (16, 16, 26))
     # shopping centre, glass front, broken roof line
-    rect(x + 96, y + h - 46, w - 190, 46, (24, 26, 38))
+    rect(x + 96, y + h - 46, w - 190, 46, (12, 14, 24))
     for i in range(6):
         rect(x + 102 + i * 22, y + h - 40, 15, 30, (120, 168, 190))
         rect(x + 102 + i * 22, y + h - 40, 15, 4, (190, 216, 228))
@@ -286,9 +286,9 @@ def scene_hormuz(x, y, w, h):
     dots(x + 4, y + h - 48, w - 8, 40, (90, 150, 190), gap=8, r=1)
     dots(x + 6, y + h - 44, w - 12, 34, (140, 190, 216), gap=11, r=1,
          phase=4)
-    # tanker silhouette, three-tone
-    rect(x + 26, y + h - 78, w - 70, 20, (22, 24, 34))
-    rect(x + 26, y + h - 84, w - 70, 7, (52, 56, 72))
+    # tanker silhouette, three-tone, heavier in the foreground
+    rect(x + 26, y + h - 82, w - 70, 24, (10, 12, 20))
+    rect(x + 26, y + h - 88, w - 70, 7, (52, 56, 72))
     rect(x + w - 96, y + h - 104, 26, 22, (22, 24, 34))
     rect(x + w - 90, y + h - 100, 14, 5, (120, 150, 170))
     rect(x + 44, y + h - 92, 60, 8, (70, 74, 92))
@@ -325,9 +325,9 @@ def scene_hormuz(x, y, w, h):
 def scene_chip(x, y, w, h):
     scene_base(x, y, w, h, (52, 60, 96), (26, 30, 52))
     # capitol-like dome behind
-    rect(x + w // 2 - 56, y + h - 66, 112, 30, (40, 44, 66))
-    circle(x + w // 2, y + h - 62, 30, (40, 44, 66))
-    rect(x + w // 2 - 3, y + h - 108, 6, 18, (40, 44, 66))
+    rect(x + w // 2 - 56, y + h - 66, 112, 30, (24, 28, 46))
+    circle(x + w // 2, y + h - 62, 30, (24, 28, 46))
+    rect(x + w // 2 - 3, y + h - 108, 6, 18, (24, 28, 46))
     # the chip, front and centre
     cx, cy, s = x + w // 2 - 44, y + 26, 88
     rect(cx, cy, s, s, (16, 18, 26))
@@ -768,29 +768,30 @@ def lead_panel(x, y, w, h, idx, lead):
     global CLIP
     rect(x, y, w, h, WHITE)
     rect_outline(x, y, w, h, INK, 2)
-    CLIP = (x + 3, y + 3, w - 6, 104)
-    SCENES[lead["scene"]](x + 3, y + 3, w - 6, 104)
+    CLIP = (x + 3, y + 3, w - 6, 122)
+    SCENES[lead["scene"]](x + 3, y + 3, w - 6, 122)
     CLIP = None
     draw_text(x + 8, y + 8, str(idx), 2, WHITE)
-    band_y = y + 94
-    rect(x + 3, band_y, w - 6, 15, NAVY)
-    draw_text(x + 8, band_y + 4, lead["place"], 1, WHITE)
-    chip_draw(x + w - 8 - (text_w(lead["chip"], 1) + 8), band_y + 2, lead["chip"])
-    yy = draw_block(x + 8, y + 116, lead["head"], 2, INK, w - 16, leading=4)
+    band_y = y + 106
+    rect(x + 3, band_y, w - 6, 19, NAVY)
+    rect(x + 3, band_y, 5, 19, GOLD)
+    draw_text(x + 11, band_y + 6, lead["place"], 1, WHITE)
+    chip_draw(x + w - 8 - (text_w(lead["chip"], 1) + 8), band_y + 4, lead["chip"])
+    yy = draw_block(x + 8, y + 132, lead["head"], 2, INK, w - 16, leading=4)
     line(x + 8, yy + 1, x + w - 8, yy + 1, GOLD, 2)
-    draw_block(x + 8, yy + 6, lead["body"], 1, INK, w - 16, leading=3)
+    draw_block(x + 8, yy + 6, lead["body"], 1, INK, w - 16, leading=4)
     draw_text(x + 8, y + h - 13, "SOURCE: " + lead["src"], 1, GREY)
 
 
 def small_panel(x, y, w, h, idx, p):
     rect(x, y, w, h, WHITE)
     rect_outline(x, y, w, h, INK, 1)
-    small_scene(x + 2, y + 2, w - 4, 40, p["scene"])
+    small_scene(x + 2, y + 2, w - 4, 44, p["scene"])
     draw_text(x + 5, y + 5, str(idx), 1, WHITE)
-    yy = y + 46
+    yy = y + 50
     draw_text(x + 5, yy, p["place"], 1, NAVY)
     chip_draw(x + w - 5 - (text_w(p["chip"], 1) + 8), yy, p["chip"])
-    draw_block(x + 5, yy + 13, p["head"], 1, INK, w - 10, leading=2)
+    draw_block(x + 5, yy + 13, p["head"], 1, INK, w - 10, leading=3)
     draw_text(x + 5, y + h - 10, p["src"], 1, GREY)
 
 
