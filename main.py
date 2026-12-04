@@ -224,6 +224,11 @@ def draw_block(x, y, s, scale, c, max_w, leading=3):
 def scene_base(x, y, w, h, top, bot):
     vgrad(x, y, w, h, top, bot)
     dots(x + 3, y + 3, w - 6, h - 6, blend(bot, WHITE, 0.35), gap=9, r=1)
+    # second, finer dot-shade pass: the page's print grain
+    dots(x + 5, y + 5, w - 10, h - 10, blend(top, WHITE, 0.22), gap=6, r=1,
+         phase=3)
+    # horizon glow band, a third tone plane behind every scene
+    rect(x, y + h * 2 // 3, w, 2, blend(bot, WHITE, 0.18))
 
 
 def building(x, y, w, h, c, lit=NAVY_LT):
@@ -237,6 +242,11 @@ def building(x, y, w, h, c, lit=NAVY_LT):
 def scene_kyiv(x, y, w, h):
     scene_base(x, y, w, h, (120, 92, 96), (58, 48, 62))
     circle(x + w - 42, y + 26, 13, (226, 170, 120))
+    circle(x + w - 42, y + 26, 20, (226, 170, 120))
+    # back row of blocks, a lighter depth plane
+    building(x + 30, y + h - 88, 36, 88, (52, 48, 62), lit=(86, 84, 102))
+    building(x + w - 110, y + h - 82, 40, 82, (52, 48, 62),
+             lit=(86, 84, 102))
     building(x + 8, y + h - 74, 44, 74, (30, 30, 44))
     building(x + 58, y + h - 58, 34, 58, (38, 36, 52))
     building(x + w - 62, y + h - 66, 50, 66, (30, 30, 44))
@@ -244,37 +254,72 @@ def scene_kyiv(x, y, w, h):
     rect(x + 96, y + h - 46, w - 190, 46, (24, 26, 38))
     for i in range(6):
         rect(x + 102 + i * 22, y + h - 40, 15, 30, (120, 168, 190))
+        rect(x + 102 + i * 22, y + h - 40, 15, 4, (190, 216, 228))
     line(x + 96, y + h - 46, x + 150, y + h - 62, RED, 3)
     line(x + 150, y + h - 62, x + 196, y + h - 48, RED, 3)
+    # smoke plume over the mall, dot-shaded in three greys
+    for cx, cy, r, c in ((168, 26, 12, (96, 90, 100)),
+                         (188, 18, 15, (120, 112, 120)),
+                         (214, 22, 11, (146, 138, 144)),
+                         (150, 34, 9, (78, 74, 84))):
+        circle(x + cx, y + cy, r, c)
+        dots(x + cx - r, y + cy - r, r * 2, r * 2, blend(c, WHITE, 0.3),
+             gap=5, r=1)
     # missile trail and burst
     line(x + 30, y + 12, x + 118, y + 62, WHITE, 2)
-    circle(x + 122, y + 66, 9, GOLD)
-    circle(x + 122, y + 66, 5, RED)
-    dots(x + 4, y + h - 20, w - 8, 14, (16, 16, 22), gap=5, r=1)
+    line(x + 38, y + 10, x + 122, y + 60, (200, 200, 208), 1)
+    circle(x + 122, y + 66, 11, GOLD)
+    circle(x + 122, y + 66, 6, RED)
+    circle(x + 122, y + 66, 3, WHITE)
+    # crowd of onlookers along the street, heads as dots
+    dots(x + 6, y + h - 16, w - 12, 10, (16, 16, 22), gap=5, r=1)
+    dots(x + 10, y + h - 10, w - 20, 6, (44, 42, 54), gap=7, r=1, phase=2)
 
 
 def scene_hormuz(x, y, w, h):
     scene_base(x, y, w, h, (104, 132, 164), (44, 74, 110))
+    # distant escort ship on the horizon, a far depth plane
+    rect(x + w - 120, y + h - 62, 52, 6, (70, 84, 104))
+    rect(x + w - 100, y + h - 70, 12, 8, (70, 84, 104))
     # sea
     rect(x, y + h - 52, w, 52, (30, 74, 110))
     dots(x + 4, y + h - 48, w - 8, 40, (90, 150, 190), gap=8, r=1)
+    dots(x + 6, y + h - 44, w - 12, 34, (140, 190, 216), gap=11, r=1,
+         phase=4)
     # tanker silhouette, three-tone
     rect(x + 26, y + h - 78, w - 70, 20, (22, 24, 34))
     rect(x + 26, y + h - 84, w - 70, 7, (52, 56, 72))
     rect(x + w - 96, y + h - 104, 26, 22, (22, 24, 34))
+    rect(x + w - 90, y + h - 100, 14, 5, (120, 150, 170))
     rect(x + 44, y + h - 92, 60, 8, (70, 74, 92))
-    # flame and smoke from the bow
-    circle(x + 40, y + h - 96, 11, RED)
-    circle(x + 34, y + h - 102, 8, GOLD)
-    circle(x + 25, y + h - 100, 9, (70, 70, 78))
-    circle(x + 15, y + h - 96, 11, (96, 96, 104))
+    for i in range(7):  # deck tanks catching the light
+        rect(x + 120 + i * 18, y + h - 90, 11, 6, (88, 92, 110))
+    # layered flame at the bow: red core, gold mid, pale heart
+    circle(x + 44, y + h - 94, 13, RED)
+    circle(x + 38, y + h - 100, 9, (232, 110, 40))
+    circle(x + 34, y + h - 104, 6, GOLD)
+    # smoke column in three dot-shaded greys, kept inside the frame
+    for cx, cy, r, c in ((24, 22, 12, (70, 70, 78)),
+                         (40, 13, 14, (96, 96, 104)),
+                         (62, 16, 10, (124, 124, 132)),
+                         (16, 36, 9, (56, 56, 64))):
+        circle(x + cx, y + cy, r, c)
+        dots(x + cx - r, y + cy - r, r * 2, r * 2, blend(c, WHITE, 0.3),
+             gap=5, r=1)
+    # wake trailing the stern
+    for i in range(5):
+        line(x + 30 + i * 4, y + h - 56, x + 12 - i * 2, y + h - 50 + i * 2,
+             (170, 205, 225), 2)
     # mine in the foreground water
     circle(x + w - 44, y + h - 26, 10, BLACK)
     for dx, dy in ((-12, 0), (12, 0), (0, -12), (0, 10), (-9, -9), (9, -9)):
         line(x + w - 44, y + h - 26, x + w - 44 + dx, y + h - 26 + dy, BLACK, 2)
-    # headland
+    circle(x + w - 47, y + h - 29, 3, (90, 96, 110))
+    # headland, two ridges
     line(x, y + h - 52, x + 60, y + h - 84, (60, 66, 60), 4)
     line(x + 60, y + h - 84, x + 130, y + h - 52, (60, 66, 60), 4)
+    line(x, y + h - 52, x + 44, y + h - 72, (84, 92, 80), 3)
+    line(x + 44, y + h - 72, x + 96, y + h - 52, (84, 92, 80), 3)
 
 
 def scene_chip(x, y, w, h):
@@ -298,7 +343,17 @@ def scene_chip(x, y, w, h):
         p = cy + 10 + i * 17
         line(cx - 10, p, cx, p, GOLD, 3)
         line(cx + s, p, cx + s + 10, p, GOLD, 3)
+    # circuit traces running off the chip to the panel edges
+    for i, yy in enumerate((y + 30, y + 52, y + 74)):
+        line(x + 6, yy, cx - 14, yy + (i - 1) * 8, (96, 116, 168), 2)
+        circle(x + 8, yy, 3, GOLD)
+        line(cx + s + 14, yy + (i - 1) * 8, x + w - 8, yy, (96, 116, 168), 2)
+        circle(x + w - 10, yy, 3, GOLD)
+    # etched inner pattern on the die
+    for i in range(3):
+        rect(cx + 30 + i * 10, cy + 28, 5, s - 56, (52, 60, 84))
     dots(x + 6, y + 6, w - 12, 20, (90, 100, 140), gap=7, r=1)
+    dots(x + 6, y + h - 22, w - 12, 14, (90, 100, 140), gap=6, r=1, phase=2)
 
 
 def scene_tower(x, y, w, h):
@@ -458,16 +513,25 @@ def small_scene(x, y, w, h, kind):
     CLIP = (x, y, w, h)
     if kind == "tower":
         scene_base(x, y, w, h, (150, 120, 96), (84, 66, 58))
+        building(x + 8, y + 14, 22, h - 14, (66, 58, 54))
+        building(x + w - 32, y + 18, 22, h - 18, (66, 58, 54))
         building(x + w // 2 - 10, y + 4, 20, h - 4, (38, 34, 36))
+        for wy in range(y + 9, y + h - 4, 7):
+            rect(x + w // 2 - 6, wy, 12, 3, (226, 196, 130))
         for i in range(6):
             circle(x + 14 + i * 16, y + 6 + (i * i) // 2, 3,
                    RED if i % 3 == 0 else GREY)
+        dots(x + 4, y + h - 8, w - 8, 5, (40, 36, 34), gap=5, r=1)
     elif kind == "naval":
         scene_base(x, y, w, h, (110, 130, 160), (52, 76, 108))
         rect(x, y + h - 12, w, 12, (30, 70, 104))
+        dots(x + 4, y + h - 10, w - 8, 7, (120, 175, 200), gap=6, r=1)
         rect(x + 20, y + h - 22, w - 70, 9, (26, 28, 40))
+        rect(x + 20, y + h - 25, w - 70, 3, (60, 64, 80))
         rect(x + w - 62, y + h - 30, 10, 18, (26, 28, 40))
+        rect(x + 34, y + h - 29, 14, 7, (26, 28, 40))
         circle(x + w - 24, y + 10, 7, (224, 168, 116))
+        circle(x + w - 24, y + 10, 11, (224, 168, 116))
     elif kind == "river":
         scene_base(x, y, w, h, (128, 150, 140), (70, 96, 84))
         rect(x, y + h - 18, w, 18, (66, 110, 118))
@@ -478,6 +542,9 @@ def small_scene(x, y, w, h, kind):
                  RED, 2)
             line(x + bx + bw // 2, y + h - 35, x + bx + bw + 2, y + h - 26,
                  RED, 2)
+        for tx in (x + 62, x + w - 66, x + 108):  # half-drowned trees
+            line(tx, y + h - 18, tx, y + h - 30, (44, 62, 44), 2)
+            circle(tx, y + h - 32, 5, (58, 88, 58))
     elif kind == "flags":
         scene_base(x, y, w, h, SKY, SKY_DK)
         rect(x, y + h - 8, w, 8, (70, 88, 66))
@@ -485,25 +552,48 @@ def small_scene(x, y, w, h, kind):
             fx = x + 14 + i * (w - 36) // 4
             line(fx, y + h - 8, fx, y + 6, INK, 2)
             rect(fx, y + 6, 18, 11, c)
+        dots(x + 6, y + h - 14, w - 12, 5, (52, 62, 50), gap=5, r=1)
     elif kind == "embassy":
         scene_base(x, y, w, h, (140, 148, 168), (84, 90, 112))
         building(x + 16, y + 6, w - 32, h - 6, (52, 54, 66))
         rect(x + 16, y + 2, w - 32, 5, GOLD)
+        line(x + 30, y + 6, x + 30, y + 1, INK, 1)
+        rect(x + 30, y + 1, 10, 6, NAVY_LT)
+        circle(x + 8, y + h - 8, 6, (70, 96, 66))
+        circle(x + w - 10, y + h - 8, 6, (70, 96, 66))
         circle(x + w - 22, y + 10, 5, RED)
+        dots(x + 4, y + h - 6, w - 8, 4, (52, 54, 60), gap=5, r=1)
     elif kind == "port":
         scene_base(x, y, w, h, (150, 160, 150), (86, 100, 88))
         rect(x, y + h - 13, w, 13, (44, 84, 96))
+        dots(x + 4, y + h - 11, w - 8, 8, (130, 180, 190), gap=6, r=1)
         rect(x + 14, y + 8, 16, h - 21, (60, 60, 62))
         rect(x + 36, y + 8, 16, h - 21, (60, 60, 62))
+        rect(x + 11, y + 4, 22, 5, (60, 60, 62))
+        rect(x + 33, y + 4, 22, 5, (60, 60, 62))
+        for i, c in enumerate((RED, GOLD, TEAL)):  # container stack
+            rect(x + w - 44, y + h - 24 + i * 0, 0, 0, c)
+            rect(x + 58 + i * 13, y + h - 21, 11, 6, c)
         rect(x + w // 2 + 6, y + h - 19, 52, 7, WHITE)
         rect(x + w // 2 + 6, y + h - 13, 52, 3, RED)
+        rect(x + w // 2 + 22, y + h - 26, 10, 7, WHITE)
     elif kind == "guest":
         scene_base(x, y, w, h, (52, 56, 84), (28, 30, 48))
         dots(x + 4, y + 3, w - 8, 10, (200, 208, 230), gap=11, r=1)
+        circle(x + 18, y + 9, 6, (226, 222, 200))  # moon
+        circle(x + 21, y + 7, 5, (52, 56, 84))
         rect(x + 18, y + h - 20, w - 60, 14, (40, 40, 52))
+        rect(x + 15, y + h - 24, w - 54, 5, (62, 62, 78))
         rect(x + 30, y + h - 16, 11, 9, (226, 190, 110))
+        rect(x + 52, y + h - 16, 11, 9, (226, 190, 110))
+        rect(x + w - 52, y + h - 16, 11, 9, (150, 140, 120))
+        circle(x + w // 2 + 8, y + h - 23, 4, RED)  # the roof hole
+        for fx in range(x + 8, x + w - 8, 12):  # compound fence
+            rect(fx, y + h - 6, 2, 5, (90, 90, 104))
         dx, dy = x + w - 26, y + 10
         rect(dx - 11, dy - 2, 22, 5, BLACK)
+        circle(dx - 14, dy, 3, BLACK)
+        circle(dx + 14, dy, 3, BLACK)
         circle(dx, dy + 5, 3, RED)
     elif kind == "parl":
         scene_base(x, y, w, h, (168, 178, 150), (104, 116, 88))
@@ -523,8 +613,12 @@ def small_scene(x, y, w, h, kind):
     elif kind == "ocean":
         scene_base(x, y, w, h, (120, 170, 190), (56, 110, 140))
         circle(x + w // 2, y + 13, 10, (238, 190, 100))
+        circle(x + w // 2, y + 13, 14, (238, 190, 100))
+        line(x + 16, y + h - 14, x + 52, y + h - 20, (70, 110, 84), 3)
+        line(x + 52, y + h - 20, x + 84, y + h - 14, (70, 110, 84), 3)
         rect(x, y + h - 11, w, 11, (40, 92, 122))
         dots(x + 4, y + h - 9, w - 8, 6, (140, 196, 214), gap=7, r=1)
+        dots(x + 8, y + 22, w - 16, 8, (220, 240, 246), gap=9, r=1, phase=3)
     CLIP = None
 
 
